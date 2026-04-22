@@ -1,0 +1,119 @@
+// /*
+//  * nrf5340dk_nrf5340_cpuapp.overlay
+//  *
+//  * ILI9341 wiring assumed (adjust pin numbers to match your breadboard):
+//  *
+//  *   ILI9341 pin  │  nRF5340 DK header  │  P0.xx
+//  *   ─────────────┼─────────────────────┼───────
+//  *   VCC          │  VDD (3.3 V)        │  –
+//  *   GND          │  GND                │  –
+//  *   CS           │  P1.12              │  gpio1 pin 12
+//  *   RESET        │  P1.11              │  gpio1 pin 11
+//  *   DC/RS        │  P1.10              │  gpio1 pin 10
+//  *   SDI (MOSI)   │  P0.05  (SPI1 MOSI) │  gpio0 pin 5
+//  *   SCK          │  P0.04  (SPI1 CLK)  │  gpio0 pin 4
+//  *   LED          │  3.3 V via 47 Ω     │  –
+//  *   SDO (MISO)   │  P0.06  (SPI1 MISO) │  gpio0 pin 6   (optional)
+//  *
+//  * Change the pin numbers below if you've wired things differently.
+//  */
+
+// / {
+//     /*
+//      * "zephyr,user" is the canonical DT node for arbitrary GPIOs that
+//      * don't belong to any specific subsystem binding.
+//      * Property names must match the GPIO_DT_SPEC_GET() calls in main.c.
+//      */
+//     zephyr_user: zephyr,user {
+//         dc-gpios  = <&gpio1 10 GPIO_ACTIVE_HIGH>;
+//         rst-gpios = <&gpio1 11 GPIO_ACTIVE_HIGH>;
+//         cs-gpios  = <&gpio1 12 GPIO_ACTIVE_HIGH>;
+//     };
+// };
+
+// /* ── SPI1 bus ─────────────────────────────────────────────────── */
+// &spi1 {
+//     status = "okay";
+//     pinctrl-0 = <&spi1_default>;
+//     pinctrl-names = "default";
+// };
+
+// /* ── Pin-control for SPI1 ─────────────────────────────────────── */
+// &pinctrl {
+//     spi1_default: spi1_default {
+//         group1 {
+//             psels = <NRF_PSEL(SPIM_SCK,  0, 4)>,
+//                     <NRF_PSEL(SPIM_MOSI, 0, 5)>,
+//                     <NRF_PSEL(SPIM_MISO, 0, 6)>;
+//         };
+//     };
+// };
+
+/*
+ * nrf5340dk_nrf5340_cpuapp.overlay
+ *
+ * ┌─────────────┬──────────────────────┬─────────────────┐
+ * │ ILI9341     │ nRF5340 DK           │ GPIO            │
+ * ├─────────────┼──────────────────────┼─────────────────┤
+ * │ VCC         │ VDD (3.3 V)          │ –               │
+ * │ GND         │ GND                  │ –               │
+ * │ CS          │ P1.12                │ gpio1 pin 12    │
+ * │ RESET       │ P1.11                │ gpio1 pin 11    │
+ * │ DC/RS       │ P1.10                │ gpio1 pin 10    │
+ * │ SDI (MOSI)  │ P0.05  (SPI1 MOSI)  │ gpio0 pin 5     │
+ * │ SCK         │ P0.04  (SPI1 CLK)   │ gpio0 pin 4     │
+ * │ SDO (MISO)  │ P0.06  (SPI1 MISO)  │ gpio0 pin 6     │
+ * │ LED         │ 3.3 V via 47 Ω      │ –               │
+ * ├─────────────┼──────────────────────┼─────────────────┤
+ * │ T_CLK       │ P0.07  (SPI2 CLK)   │ gpio0 pin 7     │
+ * │ T_DIN(MOSI) │ P1.08  (SPI2 MOSI)  │ gpio1 pin 8     │
+ * │ T_DO (MISO) │ P1.09  (SPI2 MISO)  │ gpio1 pin 9     │
+ * │ T_CS        │ P1.13               │ gpio1 pin 13    │
+ * │ T_IRQ       │ P1.14               │ gpio1 pin 14    │
+ * └─────────────┴──────────────────────┴─────────────────┘
+ */
+
+/ {
+    zephyr_user: zephyr,user {
+        /* Display control */
+        dc-gpios   = <&gpio1 10 GPIO_ACTIVE_HIGH>;
+        rst-gpios  = <&gpio1 11 GPIO_ACTIVE_HIGH>;
+        cs-gpios   = <&gpio1 12 GPIO_ACTIVE_HIGH>;
+        /* Touch control */
+        tcs-gpios  = <&gpio1 13 GPIO_ACTIVE_HIGH>;
+        tirq-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
+    };
+};
+
+/* ── SPI1 — ILI9341 display ───────────────────────────────────── */
+&spi1 {
+    status = "okay";
+    pinctrl-0 = <&spi1_default>;
+    pinctrl-names = "default";
+};
+
+/* ── SPI2 — XPT2046 touch controller ─────────────────────────── */
+&spi2 {
+    status = "okay";
+    pinctrl-0 = <&spi2_default>;
+    pinctrl-names = "default";
+};
+
+/* ── Pin control ──────────────────────────────────────────────── */
+&pinctrl {
+    spi1_default: spi1_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK,  0, 4)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 5)>,
+                    <NRF_PSEL(SPIM_MISO, 0, 6)>;
+        };
+    };
+
+    spi2_default: spi2_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK,  0, 7)>,
+                    <NRF_PSEL(SPIM_MOSI, 1, 8)>,
+                    <NRF_PSEL(SPIM_MISO, 1, 9)>;
+        };
+    };
+};
